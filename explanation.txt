@@ -1,0 +1,2276 @@
+# Import the pandas library
+# Pandas is used for data analysis and handling datasets
+import pandas as pd
+
+
+# Read the CSV file and store it in a DataFrame named df
+# "./student_sample_data.csv" means the file is in the current folder
+df = pd.read_csv("./student_sample_data.csv")
+
+
+# Display the first 5 rows of the dataset
+# Helps us quickly understand the data
+df.head()
+
+
+# Check for missing (null) values in each column
+# isnull() -> checks whether value is null or not
+# sum() -> counts total null values column-wise
+print(df.isnull().sum())
+
+
+# Generate statistical summary of numerical columns
+# Includes count, mean, std deviation, min, max, etc.
+print(df.describe())
+
+
+# Display total number of rows in dataset
+# shape[0] gives row count
+print("Rows:", df.shape[0])
+
+
+# Display total number of columns in dataset
+# shape[1] gives column count
+print("Columns:", df.shape[1])
+
+
+# Display datatype of each column
+# Example: int64, float64, object, category
+print(df.dtypes)
+
+
+# Convert 'Age' column datatype to category
+# Used when data contains limited repeated values
+df['Age'] = df['Age'].astype('category')
+
+
+# Convert 'Ethnicity' column datatype to category
+df['Ethnicity'] = df['Ethnicity'].astype('category')
+
+
+# Convert 'GPA' column datatype to category
+df['GPA'] = df['GPA'].astype('category')
+
+
+# Convert 'Gender' column datatype to category
+df['Gender'] = df['Gender'].astype('category')
+
+
+# Print datatypes again to verify changes
+print(df.dtypes)
+
+
+# Perform One-Hot Encoding using get_dummies()
+# Converts categorical columns into numerical binary columns
+# Example:
+# Gender -> Gender_Male, Gender_Female
+# Values become True/False or 1/0
+df_encoded = pd.get_dummies(
+    df,
+    columns=['Age', 'GPA', 'Gender']
+)
+
+
+# Display first 5 rows of encoded dataset
+df_encoded.head()
+
+
+Practical -2
+
+# Import NumPy library
+# Used for numerical operations and random data generation
+import numpy as np
+
+
+# Import Pandas library
+# Used for handling datasets and DataFrames
+import pandas as pd
+
+
+# Import Matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# Import Seaborn for advanced data visualization
+import seaborn as sns
+
+
+# Import stats module from scipy
+# Used for statistical operations
+from scipy import stats
+
+
+# Set random seed so that same random values are generated every time
+np.random.seed(10)
+
+
+# Create a dictionary containing sample student data
+data = {
+
+    # Generate Student IDs from 1 to 50
+    'Student_ID': range(1, 51),
+
+    # Randomly assign Gender as Male or Female
+    'Gender': np.random.choice(['Male', 'Female'], 50),
+
+    # Generate Math scores with mean=70 and std deviation=15
+    'Math_Score': np.random.normal(70, 15, 50),
+
+    # Generate Science scores with mean=65 and std deviation=12
+    'Science_Score': np.random.normal(65, 12, 50),
+
+    # Generate English scores with mean=75 and std deviation=10
+    'English_Score': np.random.normal(75, 10, 50),
+
+    # Generate Attendance percentage data
+    'Attendance_Percentage': np.random.normal(85, 8, 50),
+
+    # Generate Study Hours per Week data
+    'Study_Hours_per_Week': np.random.normal(15, 5, 50)
+}
+
+
+# Convert dictionary into a Pandas DataFrame
+df = pd.DataFrame(data)
+
+
+# Display first 5 rows of original dataset
+print("Original Data:\n", df.head())
+
+
+# Introduce missing value (NaN) in Math_Score column at index 5
+df.loc[5, 'Math_Score'] = np.nan
+
+
+# Introduce missing value in Science_Score column at index 10
+df.loc[10, 'Science_Score'] = np.nan
+
+
+# Introduce missing value in Attendance_Percentage column at index 15
+df.loc[15, 'Attendance_Percentage'] = np.nan
+
+
+# Create inconsistency in Gender column
+# 'male' is lowercase while others are capitalized
+df.loc[20, 'Gender'] = 'male'
+
+
+# Introduce outlier in Math_Score
+# Value 200 is abnormally high
+df.loc[25, 'Math_Score'] = 200
+
+
+# Display dataset sample after adding errors
+print("\nInitial Dataset Sample:")
+print(df.head())
+
+
+# Display count of missing values in each column
+print("\nMissing Values Before Treatment:")
+print(df.isnull().sum())
+
+
+# -------------------------------
+# HANDLING MISSING VALUES
+# -------------------------------
+
+# Replace missing values in Math_Score with mean of column
+# This method is called Mean Imputation
+df['Math_Score'] = df['Math_Score'].fillna(
+    df['Math_Score'].mean()
+)
+
+
+# Replace missing values in Science_Score with mean
+df['Science_Score'] = df['Science_Score'].fillna(
+    df['Science_Score'].mean()
+)
+
+
+# Replace missing values in Attendance_Percentage with mean
+df['Attendance_Percentage'] = df['Attendance_Percentage'].fillna(
+    df['Attendance_Percentage'].mean()
+)
+
+
+# Verify that missing values are removed
+print("\nMissing Values After Treatment:")
+print(df.isnull().sum())
+
+
+# -------------------------------
+# DATA CLEANING
+# -------------------------------
+
+# Display unique values in Gender column before cleaning
+print("\nUnique Gender Values Before Cleaning:")
+print(df['Gender'].unique())
+
+
+# Convert first letter to uppercase
+# 'male' becomes 'Male'
+df['Gender'] = df['Gender'].str.capitalize()
+
+
+# Display cleaned unique values
+print("\nUnique Gender Values After Cleaning:")
+print(df['Gender'].unique())
+
+
+# -------------------------------
+# VISUALIZING OUTLIERS
+# -------------------------------
+
+# Create figure size
+plt.figure(figsize=(8,5))
+
+
+# Draw boxplot for score columns
+# Boxplot helps detect outliers
+sns.boxplot(data=df[
+    ['Math_Score', 'Science_Score', 'English_Score']
+])
+
+
+# Add graph title
+plt.title("Boxplot for Score Variables")
+
+
+# Display plot
+plt.show()
+
+
+# -------------------------------
+# OUTLIER DETECTION USING IQR METHOD
+# -------------------------------
+
+# Calculate first quartile (25%)
+Q1 = df['Math_Score'].quantile(0.25)
+
+
+# Calculate third quartile (75%)
+Q3 = df['Math_Score'].quantile(0.75)
+
+
+# Calculate Interquartile Range
+IQR = Q3 - Q1
+
+
+# Calculate lower bound for outlier detection
+lower_bound = Q1 - 1.5 * IQR
+
+
+# Calculate upper bound for outlier detection
+upper_bound = Q3 + 1.5 * IQR
+
+
+# Display outlier boundaries
+print("\nOutlier Bounds for Math_Score:")
+print("Lower Bound:", lower_bound)
+print("Upper Bound:", upper_bound)
+
+
+# -------------------------------
+# OUTLIER TREATMENT (CAPPING / WINSORIZATION)
+# -------------------------------
+
+# Replace values greater than upper bound with upper bound
+df['Math_Score'] = np.where(
+    df['Math_Score'] > upper_bound,
+    upper_bound,
+    df['Math_Score']
+)
+
+
+# Replace values smaller than lower bound with lower bound
+df['Math_Score'] = np.where(
+    df['Math_Score'] < lower_bound,
+    lower_bound,
+    df['Math_Score']
+)
+
+
+# -------------------------------
+# SKEWNESS CHECK
+# -------------------------------
+
+# Calculate skewness before transformation
+print(
+    "\nSkewness Before Transformation:",
+    df['Study_Hours_per_Week'].skew()
+)
+
+
+# -------------------------------
+# LOG TRANSFORMATION
+# -------------------------------
+
+# Apply logarithmic transformation
+# +1 avoids log(0) error
+df['Log_Study_Hours'] = np.log(
+    df['Study_Hours_per_Week'] + 1
+)
+
+
+# Calculate skewness after transformation
+print(
+    "Skewness After Transformation:",
+    df['Log_Study_Hours'].skew()
+)
+
+
+# -------------------------------
+# VISUAL COMPARISON
+# -------------------------------
+
+# Create figure
+plt.figure(figsize=(10,4))
+
+
+# Create first subplot
+plt.subplot(1,2,1)
+
+
+# Histogram before transformation
+sns.histplot(
+    df['Study_Hours_per_Week'],
+    kde=True
+)
+
+
+# Add title
+plt.title("Before Log Transformation")
+
+
+# Create second subplot
+plt.subplot(1,2,2)
+
+
+# Histogram after transformation
+sns.histplot(
+    df['Log_Study_Hours'],
+    kde=True
+)
+
+
+# Add title
+plt.title("After Log Transformation")
+
+
+# Adjust layout automatically
+plt.tight_layout()
+
+
+# Display plots
+plt.show()
+
+
+# -------------------------------
+# FINAL OUTPUT
+# -------------------------------
+
+# Display cleaned dataset sample
+print("\nFinal Cleaned Dataset Sample:")
+print(df.head())
+
+
+# Print completion message
+print("\nPractical Completed Successfully.")
+
+Practical 3
+
+# Import pandas library
+# Used for data handling and analysis
+import pandas as pd
+
+
+# Import NumPy library
+# Used for numerical operations
+import numpy as np
+
+
+# Read CSV file and store it in DataFrame 'df'
+df = pd.read_csv("./student_sample_data.csv")
+
+
+# Display first 5 rows of dataset
+# Helps in understanding the data structure
+df.head()
+
+
+# -------------------------------
+# MEASURES OF CENTRAL TENDENCY
+# -------------------------------
+
+# Find minimum value in Age column
+# min() returns the smallest value
+min_age = df['Age'].min()
+
+# Display minimum age
+print("Minmum Age:", min_age)
+
+
+# Find maximum value in Age column
+# max() returns the largest value
+max_age = df['Age'].max()
+
+# Display maximum age
+print("Max Age:", max_age)
+
+
+# Calculate mean (average) of Age column
+# mean() adds all values and divides by total count
+mean_age = df['Age'].mean()
+
+# Display mean age
+print("Mean Age:", mean_age)
+
+
+# Calculate median of Age column
+# Median is the middle value after sorting
+median_age = df['Age'].median()
+
+# Display median age
+print("Median Age:", median_age)
+
+
+# -------------------------------
+# MEASURE OF DISPERSION
+# -------------------------------
+
+# Calculate standard deviation of Age column
+# Standard deviation shows spread of data from mean
+sd_age = df['Age'].std()
+
+# Display standard deviation
+print("Standard deviation of Age:", sd_age)
+
+
+# -------------------------------
+# QUARTILES / PERCENTILES
+# -------------------------------
+
+# Calculate quartiles of Age column
+# 0.25 -> 25th percentile (Q1)
+# 0.50 -> 50th percentile (Median / Q2)
+# 0.75 -> 75th percentile (Q3)
+percentage = df['Age'].quantile([0.25, 0.5, 0.75])
+
+# Display quartile values
+print(percentage)
+
+
+# -------------------------------
+# GROUPING DATA
+# -------------------------------
+
+# Group dataset by Ethnicity column
+# Then select Age column for analysis
+grouped = df.groupby("Ethnicity")["Age"]
+
+
+# -------------------------------
+# AGGREGATE FUNCTIONS
+# -------------------------------
+
+# Calculate summary statistics for each Ethnicity group
+# mean   -> average age
+# median -> middle age
+# min    -> minimum age
+# max    -> maximum age
+# std    -> standard deviation
+summary = grouped.agg([
+    'mean',
+    'median',
+    'min',
+    'max',
+    'std'
+])
+
+
+# Display grouped summary statistics
+print("\nSummary Statistics of Age grouped by Ethnicity:\n")
+print(summary)
+
+Practical 4
+
+# Import pandas library
+# Used for data handling and analysis
+import pandas as pd
+
+
+# Import NumPy library
+# Used for numerical operations
+import numpy as np
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# Import seaborn for advanced visualizations
+import seaborn as sns
+
+
+# Import train_test_split function
+# Used to divide dataset into training and testing data
+from sklearn.model_selection import train_test_split
+
+
+# Import Linear Regression model
+from sklearn.linear_model import LinearRegression
+
+
+# Import metrics module
+# Used to evaluate model performance
+from sklearn import metrics
+
+
+# -------------------------------
+# LOAD DATASET
+# -------------------------------
+
+# Read Housing dataset from CSV file
+df = pd.read_csv(r"./HousingData.csv")
+
+
+# -------------------------------
+# CLEAN COLUMN NAMES
+# -------------------------------
+
+# Remove extra spaces from column names
+# Convert column names to lowercase
+df.columns = df.columns.str.strip().str.lower()
+
+
+# -------------------------------
+# VIEW DATASET
+# -------------------------------
+
+# Display first 5 rows of dataset
+print(df.head())
+
+
+# Display dataset information
+# Includes column names, datatype, null values, etc.
+print("\nDataset Info:\n")
+print(df.info())
+
+
+# Display statistical summary of numerical columns
+# Includes mean, std, min, max, quartiles, etc.
+print("\nStatistical Summary:\n")
+print(df.describe())
+
+
+# -------------------------------
+# CORRELATION HEATMAP
+# -------------------------------
+
+# Set figure size
+plt.figure(figsize=(10,8))
+
+
+# Create correlation heatmap
+# corr() calculates correlation between columns
+# annot=True displays correlation values
+# cmap='coolwarm' sets color theme
+sns.heatmap(
+    df.corr(numeric_only=True),
+    annot=True,
+    cmap='coolwarm'
+)
+
+
+# Display heatmap
+plt.show()
+
+
+# -------------------------------
+# HANDLE MISSING VALUES
+# -------------------------------
+
+# Replace missing values with mean of respective columns
+df = df.fillna(df.mean())
+
+
+# -------------------------------
+# FEATURE SELECTION
+# -------------------------------
+
+# X contains input features
+# drop('medv') removes target column from features
+X = df.drop('medv', axis=1)
+
+
+# y contains target variable
+# medv = Median House Value
+y = df['medv']
+
+
+# -------------------------------
+# SPLIT DATASET
+# -------------------------------
+
+# Divide dataset into training and testing sets
+# test_size=0.2 means 20% data for testing
+# random_state=42 ensures same split every run
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+
+# -------------------------------
+# TRAIN LINEAR REGRESSION MODEL
+# -------------------------------
+
+# Create Linear Regression model object
+model = LinearRegression()
+
+
+# Train model using training data
+model.fit(X_train, y_train)
+
+
+# -------------------------------
+# MODEL COEFFICIENTS
+# -------------------------------
+
+# Store feature coefficients in DataFrame
+# Coefficients show impact of each feature on target
+coeff_df = pd.DataFrame(
+    model.coef_,
+    X.columns,
+    columns=['Coefficient']
+)
+
+
+# Display coefficients
+print(coeff_df)
+
+
+# -------------------------------
+# PREDICTIONS
+# -------------------------------
+
+# Predict house prices using test data
+y_pred = model.predict(X_test)
+
+
+# -------------------------------
+# MODEL EVALUATION
+# -------------------------------
+
+# Mean Absolute Error (MAE)
+# Average absolute difference between actual and predicted values
+print("MAE:", metrics.mean_absolute_error(y_test, y_pred))
+
+
+# Mean Squared Error (MSE)
+# Average squared difference between actual and predicted values
+print("MSE:", metrics.mean_squared_error(y_test, y_pred))
+
+
+# Root Mean Squared Error (RMSE)
+# Square root of MSE
+print(
+    "RMSE:",
+    np.sqrt(metrics.mean_squared_error(y_test, y_pred))
+)
+
+
+# R2 Score
+# Measures accuracy of model
+# Value closer to 1 means better model
+print("R2 Score:", metrics.r2_score(y_test, y_pred))
+
+
+# -------------------------------
+# VISUALIZATION
+# -------------------------------
+
+# Scatter plot of actual vs predicted prices
+plt.scatter(y_test, y_pred)
+
+
+# Label X-axis
+plt.xlabel("Actual Prices")
+
+
+# Label Y-axis
+plt.ylabel("Predicted Prices")
+
+
+# Add graph title
+plt.title("Actual vs Predicted Prices")
+
+
+# Display plot
+plt.show()
+
+Practical 5
+
+# Import pandas library
+# Used for data handling and analysis
+import pandas as pd
+
+
+# Import NumPy library
+# Used for numerical operations
+import numpy as np
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# Import seaborn for data visualization
+import seaborn as sns
+
+
+# Import train_test_split
+# Used to divide dataset into training and testing sets
+from sklearn.model_selection import train_test_split
+
+
+# Import StandardScaler
+# Used for feature scaling (normalization)
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+
+
+# Import Logistic Regression model
+from sklearn.linear_model import LogisticRegression
+
+
+# Import evaluation metrics
+from sklearn.metrics import confusion_matrix, classification_report
+
+
+# -------------------------------
+# LOAD DATASET
+# -------------------------------
+
+# Read CSV file and store it in DataFrame
+df = pd.read_csv("Social_Network_Ads.csv")
+
+
+# Display first 5 rows of dataset
+print(df.head())
+
+
+# -------------------------------
+# GENDER DISTRIBUTION
+# -------------------------------
+
+# Count total Male and Female values
+# value_counts() counts frequency of each category
+gender_counts = df['Gender'].value_counts()
+
+
+# Display gender distribution
+print("\nGender Distribution:")
+print(gender_counts)
+
+
+# -------------------------------
+# ENCODING CATEGORICAL DATA
+# -------------------------------
+
+# Create LabelEncoder object
+# Used to convert text data into numerical values
+le = LabelEncoder()
+
+
+# Convert Gender column:
+# Male/Female -> 1/0
+df['Gender'] = le.fit_transform(df['Gender'])
+
+
+# -------------------------------
+# FEATURE SELECTION
+# -------------------------------
+
+# Select independent variables (features)
+# .values converts DataFrame into NumPy array
+X = df[['Gender', 'Age', 'EstimatedSalary']].values
+
+
+# Select dependent variable (target/output)
+# Purchased column contains output values
+y = df['Purchased'].values
+
+
+# -------------------------------
+# TRAIN-TEST SPLIT
+# -------------------------------
+
+# Split dataset into training and testing data
+# test_size=0.25 means 25% data used for testing
+# random_state=0 ensures same split every run
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.25,
+    random_state=0
+)
+
+
+# -------------------------------
+# FEATURE SCALING
+# -------------------------------
+
+# Create StandardScaler object
+# Standardization converts values into same scale
+sc = StandardScaler()
+
+
+# Fit scaler on training data and transform it
+X_train = sc.fit_transform(X_train)
+
+
+# Transform testing data using same scaler
+X_test = sc.transform(X_test)
+
+
+# -------------------------------
+# TRAIN LOGISTIC REGRESSION MODEL
+# -------------------------------
+
+# Create Logistic Regression model object
+model = LogisticRegression()
+
+
+# Train model using training data
+model.fit(X_train, y_train)
+
+
+# -------------------------------
+# PREDICTIONS
+# -------------------------------
+
+# Predict output values using testing data
+y_pred = model.predict(X_test)
+
+
+# -------------------------------
+# CONFUSION MATRIX
+# -------------------------------
+
+# Generate confusion matrix
+# Shows comparison between actual and predicted values
+cm = confusion_matrix(y_test, y_pred)
+
+
+# Extract values from confusion matrix
+# TN = True Negative
+# FP = False Positive
+# FN = False Negative
+# TP = True Positive
+TN, FP, FN, TP = cm.ravel()
+
+
+# -------------------------------
+# PERFORMANCE METRICS
+# -------------------------------
+
+# Accuracy
+# Correct predictions / Total predictions
+accuracy = (TP + TN) / (TP + TN + FP + FN)
+
+
+# Error Rate
+# Incorrect predictions / Total predictions
+error_rate = (FP + FN) / (TP + TN + FP + FN)
+
+
+# Precision
+# TP / (TP + FP)
+# Measures correctness of positive predictions
+precision = TP / (TP + FP) if (TP + FP) != 0 else 0
+
+
+# Recall
+# TP / (TP + FN)
+# Measures how many actual positives were identified
+recall = TP / (TP + FN) if (TP + FN) != 0 else 0
+
+
+# -------------------------------
+# DISPLAY RESULTS
+# -------------------------------
+
+# Print confusion matrix
+print("\nConfusion Matrix:\n", cm)
+
+
+# Print TP, TN, FP, FN values
+print("TP:", TP)
+print("TN:", TN)
+print("FP:", FP)
+print("FN:", FN)
+
+
+# Print calculated metrics
+print("Accuracy:", accuracy)
+print("Error Rate:", error_rate)
+print("Precision:", precision)
+print("Recall:", recall)
+
+
+# Display detailed classification report
+# Includes precision, recall, f1-score and support
+print(
+    "\nClassification Report:\n",
+    classification_report(y_test, y_pred)
+)
+
+
+# -------------------------------
+# VISUALIZATION
+# -------------------------------
+
+# Plot confusion matrix as heatmap
+sns.heatmap(
+    cm,
+    annot=True,     # Display values inside boxes
+    fmt='d',        # Integer format
+    cmap='Blues'    # Color theme
+)
+
+
+# Label X-axis
+plt.xlabel("Predicted")
+
+
+# Label Y-axis
+plt.ylabel("Actual")
+
+
+# Add graph title
+plt.title("Confusion Matrix")
+
+
+# Display plot
+plt.show()
+
+Practical 6
+
+# Import pandas library
+# Used for data handling and analysis
+import pandas as pd
+
+
+# Import NumPy library
+# Used for numerical operations
+import numpy as np
+
+
+# Import seaborn for data visualization
+import seaborn as sns
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# Import train_test_split
+# Used to divide dataset into training and testing sets
+from sklearn.model_selection import train_test_split
+
+
+# Import Gaussian Naive Bayes model
+from sklearn.naive_bayes import GaussianNB
+
+
+# Import evaluation metrics
+from sklearn.metrics import (
+    confusion_matrix,
+    accuracy_score,
+    precision_score,
+    recall_score
+)
+
+
+# -------------------------------
+# LOAD DATASET
+# -------------------------------
+
+# Read IRIS dataset from CSV file
+df = pd.read_csv("IRIS.csv")
+
+
+# Display column names of dataset
+print(df.columns)
+
+
+# Display first 5 rows of dataset
+# NOTE:
+# head should be written as head()
+print(df.head())
+
+
+# -------------------------------
+# FEATURE SELECTION
+# -------------------------------
+
+# X contains input features
+# Drop 'species' column because it is target variable
+X = df.drop('species', axis=1)
+
+
+# y contains target/output variable
+y = df['species']
+
+
+# -------------------------------
+# SPLIT DATASET
+# -------------------------------
+
+# Divide dataset into training and testing data
+# test_size=0.2 means 20% data used for testing
+# random_state=42 ensures same split every run
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+
+# -------------------------------
+# TRAIN NAIVE BAYES MODEL
+# -------------------------------
+
+# Create Gaussian Naive Bayes model object
+model = GaussianNB()
+
+
+# Train model using training data
+model.fit(X_train, y_train)
+
+
+# -------------------------------
+# PREDICTIONS
+# -------------------------------
+
+# Predict output values using test data
+y_pred = model.predict(X_test)
+
+
+# -------------------------------
+# CONFUSION MATRIX
+# -------------------------------
+
+# Generate confusion matrix
+# Shows actual vs predicted classification
+cm = confusion_matrix(y_test, y_pred)
+
+
+# -------------------------------
+# FUNCTION TO CALCULATE
+# TP, FP, TN, FN
+# -------------------------------
+
+# Define function for calculating confusion matrix metrics
+def get_confusion_metrics(conf_matrix):
+
+    # False Positives
+    # Predicted positive but actually negative
+    FP = conf_matrix.sum(axis=0) - np.diag(conf_matrix)
+
+    # False Negatives
+    # Predicted negative but actually positive
+    FN = conf_matrix.sum(axis=1) - np.diag(conf_matrix)
+
+    # True Positives
+    # Correct positive predictions
+    TP = np.diag(conf_matrix)
+
+    # True Negatives
+    # Correct negative predictions
+    TN = conf_matrix.sum() - (FP + FN + TP)
+
+    # Return all values
+    return TP, FP, TN, FN
+
+
+# Call function and store values
+tp, fp, tn, fn = get_confusion_metrics(cm)
+
+
+# -------------------------------
+# PERFORMANCE METRICS
+# -------------------------------
+
+# Accuracy
+# Correct predictions / Total predictions
+accuracy = accuracy_score(y_test, y_pred)
+
+
+# Error Rate
+# Incorrect predictions / Total predictions
+error_rate = 1 - accuracy
+
+
+# Precision
+# Measures correctness of positive predictions
+# average='macro' calculates average for multiclass data
+precision = precision_score(
+    y_test,
+    y_pred,
+    average='macro'
+)
+
+
+# Recall
+# Measures ability to identify actual positives
+recall = recall_score(
+    y_test,
+    y_pred,
+    average='macro'
+)
+
+
+# -------------------------------
+# DISPLAY RESULTS
+# -------------------------------
+
+# Print confusion matrix
+print("--- Confusion Matrix ---")
+print(cm)
+
+
+# Print TP, FP, TN, FN values
+print("\nTrue Positives:", tp)
+print("False Positives:", fp)
+print("True Negatives:", tn)
+print("False Negatives:", fn)
+
+
+# Print evaluation metrics
+print("\n--- Performance Metrics ---")
+print("Accuracy:", accuracy)
+print("Error Rate:", error_rate)
+print("Precision:", precision)
+print("Recall:", recall)
+
+
+# -------------------------------
+# VISUALIZATION
+# -------------------------------
+
+# Set figure size
+plt.figure(figsize=(6,4))
+
+
+# Plot confusion matrix heatmap
+sns.heatmap(
+    cm,
+    annot=True,                # Display values inside boxes
+    fmt='d',                   # Integer format
+    cmap='Blues',              # Color theme
+
+    # Labels for X-axis and Y-axis
+    xticklabels=model.classes_,
+    yticklabels=model.classes_
+)
+
+
+# Label X-axis
+plt.xlabel('Predicted')
+
+
+# Label Y-axis
+plt.ylabel('Actual')
+
+
+# Add graph title
+plt.title('Confusion Matrix Heatmap')
+
+
+# Display graph
+plt.show()
+
+Practical 7
+
+# Import NLTK library
+# NLTK = Natural Language Toolkit
+# Used for Natural Language Processing (NLP)
+import nltk
+
+
+# Import tokenizer
+# word_tokenize() splits sentence into words/tokens
+from nltk.tokenize import word_tokenize
+
+
+# Import stopwords corpus
+# Stopwords are common words like "is", "the", "and"
+from nltk.corpus import stopwords
+
+
+# Import Porter Stemmer
+# Used for stemming words to root form
+from nltk.stem import PorterStemmer, WordNetLemmatizer
+
+
+# Import POS Tagger
+# Used for identifying parts of speech
+from nltk import pos_tag
+
+
+# Import TF-IDF Vectorizer
+# Converts text into numerical feature vectors
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+
+# -------------------------------
+# NLTK DOWNLOADS
+# -------------------------------
+
+# Download tokenizer data
+nltk.download('punkt', quiet=True)
+
+
+# Download stopwords dataset
+nltk.download('stopwords', quiet=True)
+
+
+# Download punkt table data
+nltk.download('punkt_tab', quiet=True)
+
+
+# Download WordNet dictionary
+# Used for lemmatization
+nltk.download('wordnet', quiet=True)
+
+
+# Download POS tagging model
+nltk.download('averaged_perceptron_tagger', quiet=True)
+
+
+# Download English POS tagging model
+nltk.download('averaged_perceptron_tagger_eng', quiet=True)
+
+
+# -------------------------------
+# INPUT TEXT
+# -------------------------------
+
+# Sample sentence for NLP operations
+text = (
+    "Natural Language Processing is amazing "
+    "and it helps computers understand human language"
+)
+
+
+# -------------------------------
+# STOPWORDS SET
+# -------------------------------
+
+# Load English stopwords
+stop_words = set(stopwords.words('english'))
+
+
+# -------------------------------
+# TOKENIZATION
+# -------------------------------
+
+# Split sentence into individual words/tokens
+tokens = word_tokenize(text)
+
+
+# Remove stopwords from token list
+# Keep only meaningful words
+filtered_tokens = [
+    w for w in tokens
+    if w.lower() not in stop_words
+]
+
+
+# Display raw tokens
+print("--- [1] RAW TOKENS ---")
+print(tokens)
+
+
+# Display cleaned tokens after stopword removal
+print("\n--- [2] CLEANED TOKENS (No Stopwords) ---")
+print(filtered_tokens)
+
+
+# -------------------------------
+# STEMMING & LEMMATIZATION
+# -------------------------------
+
+# Create PorterStemmer object
+ps = PorterStemmer()
+
+
+# Create WordNet Lemmatizer object
+lemmatizer = WordNetLemmatizer()
+
+
+# Perform stemming
+# Converts words into root form by chopping endings
+# Example: "processing" -> "process"
+stemmed = [ps.stem(w) for w in filtered_tokens]
+
+
+# Perform lemmatization
+# Converts words into dictionary base form
+# Example: "helps" -> "help"
+lemmatized = [
+    lemmatizer.lemmatize(w)
+    for w in filtered_tokens
+]
+
+
+# Display stemmed words
+print("\n--- [3] STEMMING (Root Chopping) ---")
+print(stemmed)
+
+
+# Display lemmatized words
+print("\n--- [4] LEMMATIZATION (Dictionary Base) ---")
+print(lemmatized)
+
+
+# -------------------------------
+# PART OF SPEECH TAGGING
+# -------------------------------
+
+# Assign grammatical tags to tokens
+# Example:
+# NN -> Noun
+# VB -> Verb
+# JJ -> Adjective
+tags = pos_tag(tokens)
+
+
+# Display POS tags
+print("\n--- [5] PART-OF-SPEECH TAGS ---")
+print(tags)
+
+
+# -------------------------------
+# STOPWORDS REMOVAL AGAIN
+# -------------------------------
+
+# Remove stopwords again using another method
+filtered_tokens = [
+    word for word in tokens
+    if word.lower() not in stop_words
+]
+
+
+# Display filtered tokens
+print("\nAfter Stopwords Removal:\n", filtered_tokens)
+
+
+# -------------------------------
+# TF-IDF REPRESENTATION
+# -------------------------------
+
+# Join processed words into single string
+# TF-IDF Vectorizer requires string input
+processed_str = " ".join(lemmatized)
+
+
+# Create TF-IDF Vectorizer object
+vectorizer = TfidfVectorizer()
+
+
+# Convert text into TF-IDF matrix
+tfidf_matrix = vectorizer.fit_transform([processed_str])
+
+
+# Display feature names (important words)
+print("\n--- [6] TF-IDF FEATURE NAMES ---")
+print(vectorizer.get_feature_names_out())
+
+
+# Display TF-IDF weights
+# Higher value means more important word
+print("\n--- [7] TF-IDF WEIGHTS ---")
+print(tfidf_matrix.toarray())
+
+Practical 8
+
+# Import seaborn library
+# Used for statistical data visualization
+import seaborn as sns
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# -------------------------------
+# LOAD TITANIC DATASET
+# -------------------------------
+
+# Load Titanic dataset from seaborn's built-in datasets
+df = sns.load_dataset('titanic')
+
+
+# Display first 5 rows of dataset
+# Helps understand structure of data
+print(df.head())
+
+
+# Print blank line for better output formatting
+print()
+
+
+# Display dataset information
+# Includes column names, datatype, non-null values, etc.
+print(df.info())
+
+
+# -------------------------------
+# PATTERN OBSERVATION
+# -------------------------------
+
+# -------------------------------
+# 1. SURVIVAL COUNT
+# -------------------------------
+
+# Create count plot for survived column
+# survived:
+# 0 -> Did not survive
+# 1 -> Survived
+sns.countplot(
+    x='survived',
+    data=df
+)
+
+
+# Add graph title
+plt.title("Survival Count")
+
+
+# Label X-axis
+plt.xlabel("Survived (0 = No, 1 = Yes)")
+
+
+# Label Y-axis
+plt.ylabel("Count")
+
+
+# Display graph
+plt.show()
+
+
+# -------------------------------
+# 2. SURVIVAL BASED ON GENDER
+# -------------------------------
+
+# Create count plot with gender comparison
+# hue='sex' separates bars by Male/Female
+sns.countplot(
+    x='survived',
+    hue='sex',
+    data=df
+)
+
+
+# Add graph title
+plt.title("Survival based on Gender")
+
+
+# Label X-axis
+plt.xlabel("Survived")
+
+
+# Label Y-axis
+plt.ylabel("Count")
+
+
+# Display graph
+plt.show()
+
+
+# -------------------------------
+# 3. SURVIVAL BASED ON PASSENGER CLASS
+# -------------------------------
+
+# Create count plot grouped by passenger class
+# hue='class' separates First, Second, Third class
+sns.countplot(
+    x='survived',
+    hue='class',
+    data=df
+)
+
+
+# Add graph title
+plt.title("Survival based on Passenger Class")
+
+
+# Display graph
+plt.show()
+
+
+# -------------------------------
+# 4. AGE DISTRIBUTION
+# -------------------------------
+
+# Create histogram for Age column
+# kde=True adds smooth density curve
+sns.histplot(
+    df['age'],
+    kde=True
+)
+
+
+# Add graph title
+plt.title("Age Distribution")
+
+
+# Display graph
+plt.show()
+
+
+# -------------------------------
+# 5. FARE DISTRIBUTION
+# -------------------------------
+
+# Create histogram for Fare column
+# bins=30 divides data into 30 intervals
+# kde=True adds density curve
+sns.histplot(
+    df['fare'],
+    bins=30,
+    kde=True
+)
+
+
+# Add graph title
+plt.title("Fare Distribution (Ticket Price)")
+
+
+# Label X-axis
+plt.xlabel("Fare")
+
+
+# Label Y-axis
+plt.ylabel("Frequency")
+
+
+# Display graph
+plt.show()
+
+Practical 9
+
+# Import seaborn library
+# Used for statistical data visualization
+import seaborn as sns
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# -------------------------------
+# LOAD TITANIC DATASET
+# -------------------------------
+
+# Load Titanic dataset from seaborn's built-in datasets
+df = sns.load_dataset('titanic')
+
+
+# Display first 5 rows of dataset
+# Helps understand the dataset structure
+print(df.head())
+
+
+# -------------------------------
+# BOXPLOT VISUALIZATION
+# -------------------------------
+
+# Create boxplot for Age distribution
+# x='sex' -> Separate data based on gender
+# y='age' -> Display age values on Y-axis
+# hue='survived' -> Different colors for survived/not survived
+sns.boxplot(
+    x='sex',
+    y='age',
+    hue='survived',
+    data=df
+)
+
+
+# Add graph title
+plt.title("Age Distribution by Gender and Survival")
+
+
+# Label X-axis
+plt.xlabel("Gender")
+
+
+# Label Y-axis
+plt.ylabel("Age")
+
+
+# Add legend title
+# 0 = Did not survive
+# 1 = Survived
+plt.legend(title="Survived (0 = No, 1 = Yes)")
+
+
+# Display graph
+plt.show()
+
+
+# -------------------------------
+# INTERPRETATION OF BOXPLOT
+# -------------------------------
+
+# The boxplot helps visualize:
+#
+# 1. Median Age
+#    -> Middle line inside each box
+#
+# 2. Spread of Data
+#    -> Height of box shows variability of age
+#
+# 3. Interquartile Range (IQR)
+#    -> Box contains middle 50% of data
+#
+# 4. Outliers
+#    -> Dots outside whiskers represent unusual values
+#
+# 5. Comparison
+#    -> Compare age distribution:
+#       - Male vs Female
+#       - Survived vs Not Survived
+#
+# Example Insight:
+# Females had higher survival rates compared to males
+
+Practical 10
+
+# Import pandas library
+# Used for data handling and analysis
+import pandas as pd
+
+
+# Import seaborn for data visualization
+import seaborn as sns
+
+
+# Import matplotlib for plotting graphs
+import matplotlib.pyplot as plt
+
+
+# -------------------------------
+# LOAD IRIS DATASET
+# -------------------------------
+
+# Load Iris dataset from seaborn's built-in datasets
+df = sns.load_dataset('iris')
+
+
+# Display first 5 rows of dataset
+# Helps understand structure of data
+print(df.head())
+
+
+# -------------------------------
+# FEATURE TYPES
+# -------------------------------
+
+# Display datatype of each feature/column
+# Example:
+# float64 -> numerical decimal values
+# object   -> text/categorical data
+print("\nFeature Types:\n")
+print(df.dtypes)
+
+
+# -------------------------------
+# HISTOGRAMS
+# -------------------------------
+
+# Create histograms for all numerical columns
+# bins=20 divides data into 20 intervals
+# edgecolor='black' gives black borders to bars
+# figsize sets figure size
+df.hist(
+    bins=20,
+    edgecolor='black',
+    figsize=(10,8)
+)
+
+
+# Add overall title for all histograms
+plt.suptitle("Histograms of Iris Features")
+
+
+# Display histograms
+plt.show()
+
+
+# -------------------------------
+# INTERPRETATION OF HISTOGRAMS
+# -------------------------------
+
+# Histograms help to understand:
+#
+# 1. Distribution of data
+# 2. Frequency of values
+# 3. Skewness of data
+# 4. Spread and range of values
+#
+# Example:
+# - Peaks show commonly occurring values
+# - Wide graph means larger spread
+
+
+# -------------------------------
+# BOX PLOTS
+# -------------------------------
+
+# Set figure size
+plt.figure(figsize=(10,6))
+
+
+# Create boxplot for all numerical features
+sns.boxplot(data=df)
+
+
+# Add graph title
+plt.title("Box Plot of Iris Features")
+
+
+# Display boxplot
+plt.show()
+
+
+# -------------------------------
+# INTERPRETATION OF BOXPLOTS
+# -------------------------------
+
+# Boxplots help identify:
+#
+# 1. Median value
+#    -> Middle line inside box
+#
+# 2. Interquartile Range (IQR)
+#    -> Box contains middle 50% of data
+#
+# 3. Outliers
+#    -> Points outside whiskers
+#
+# 4. Spread of data
+#    -> Length of whiskers shows variability
+
+
+# -------------------------------
+# PAIRPLOT
+# -------------------------------
+
+# Create pairplot
+# pairplot compares relationship between features
+# hue='species' colors data points by flower species
+sns.pairplot(
+    df,
+    hue='species'
+)
+
+
+# Display pairplot
+plt.show()
+
+
+# -------------------------------
+# INTERPRETATION OF PAIRPLOT
+# -------------------------------
+
+# Pairplot helps visualize:
+#
+# 1. Relationship between every pair of features
+#
+# 2. Separation between species
+#
+# 3. Correlation patterns
+#
+# 4. Distribution of individual features
+#
+# Example:
+# - Setosa species is clearly separable
+# - Versicolor and Virginica overlap slightly
+
+Practical 11
+
+// Import HashMap class
+// HashMap stores data in key-value pairs
+import java.util.HashMap;
+
+
+// Import Map interface
+// Used for iterating through HashMap entries
+import java.util.Map;
+
+
+// Main class
+public class Main {
+
+    // Main method - execution starts here
+    public static void main(String[] args) {
+
+        // -------------------------------
+        // INPUT DATA
+        // -------------------------------
+
+        // Input sentence for word counting
+        String input =
+            "Hello welcome to big data and big data analytics";
+
+
+        // -------------------------------
+        // MAP PHASE
+        // -------------------------------
+
+        // Split sentence into words using spaces
+        // "\\s+" means one or more whitespace characters
+        String[] words = input.split("\\s+");
+
+
+        // Create HashMap to store:
+        // Key   -> word
+        // Value -> frequency/count
+        HashMap<String, Integer> map = new HashMap<>();
+
+
+        // Loop through each word in array
+        for (String word : words) {
+
+            // Convert word to lowercase
+            // Ensures "Hello" and "hello" are treated same
+            word = word.toLowerCase();
+
+
+            // Insert word into HashMap
+            //
+            // getOrDefault(word, 0):
+            // If word exists -> returns current count
+            // If word does not exist -> returns 0
+            //
+            // +1 increases frequency count
+            map.put(
+                word,
+                map.getOrDefault(word, 0) + 1
+            );
+        }
+
+
+        // -------------------------------
+        // REDUCE PHASE (OUTPUT)
+        // -------------------------------
+
+        // Print heading
+        System.out.println("Word Count:");
+
+
+        // Iterate through HashMap entries
+        for (Map.Entry<String, Integer> entry : map.entrySet()) {
+
+            // Print word and its frequency
+            System.out.println(
+                entry.getKey() + " -> " + entry.getValue()
+            );
+        }
+    }
+}
+
+Practical 12
+
+// Import utility classes
+import java.util.*;
+
+
+// Import Collectors for grouping operations
+import java.util.stream.Collectors;
+
+
+// Main class
+public class MapReduceLogProcessor {
+
+
+    // -------------------------------
+    // STEP 1: MAPPER
+    // -------------------------------
+    //
+    // Mapper converts raw input data into
+    // key-value pairs.
+    //
+    // Example:
+    // "ERROR Database failed"
+    // becomes:
+    // ("ERROR", 1)
+    //
+    public static class Mapper {
+
+        // map() method processes one log line
+        public void map(
+            String line,
+            List<KeyValuePair> intermediateResults
+        ) {
+
+            // Split line into words using spaces
+            String[] parts = line.split(" ");
+
+
+            // Check if line is not empty
+            if (parts.length > 0) {
+
+                // First word is considered log level
+                // Convert to uppercase
+                String logLevel =
+                    parts[0].toUpperCase();
+
+
+                // Add key-value pair:
+                // Key   -> log level
+                // Value -> 1
+                intermediateResults.add(
+                    new KeyValuePair(logLevel, 1)
+                );
+            }
+        }
+    }
+
+
+    // -------------------------------
+    // STEP 2: REDUCER
+    // -------------------------------
+    //
+    // Reducer combines values of same key
+    // and calculates total count.
+    //
+    // Example:
+    // ERROR -> [1,1]
+    // Output:
+    // ERROR -> 2
+    //
+    public static class Reducer {
+
+        // reduce() method aggregates values
+        public KeyValuePair reduce(
+            String key,
+            List<Integer> values
+        ) {
+
+            // Sum all values in list
+            int sum = values.stream()
+                            .mapToInt(Integer::intValue)
+                            .sum();
+
+
+            // Return final key-value pair
+            return new KeyValuePair(key, sum);
+        }
+    }
+
+
+    // -------------------------------
+    // MAIN METHOD
+    // -------------------------------
+    public static void main(String[] args) {
+
+
+        // -------------------------------
+        // SIMULATED LOG FILE DATA
+        // -------------------------------
+
+        // Sample log messages
+        List<String> logFile = Arrays.asList(
+
+            "INFO User logged in",
+
+            "ERROR Database connection failed",
+
+            "WARN Disk usage at 85%",
+
+            "INFO Data sync complete",
+
+            "ERROR Null pointer exception",
+
+            "INFO User logged out"
+        );
+
+
+        // Create Mapper object
+        Mapper mapper = new Mapper();
+
+
+        // Create Reducer object
+        Reducer reducer = new Reducer();
+
+
+        // List to store intermediate mapped values
+        List<KeyValuePair> mappedValues =
+            new ArrayList<>();
+
+
+        // -------------------------------
+        // PHASE 1: MAPPING
+        // -------------------------------
+
+        // Process each log line
+        for (String line : logFile) {
+
+            // Generate key-value pairs
+            mapper.map(line, mappedValues);
+        }
+
+
+        // -------------------------------
+        // PHASE 2: SHUFFLE & SORT
+        // -------------------------------
+        //
+        // Group all values by key
+        //
+        // Example:
+        // INFO  -> [1,1,1]
+        // ERROR -> [1,1]
+        // WARN  -> [1]
+        //
+        Map<String, List<Integer>> shuffledData =
+            mappedValues.stream()
+
+            .collect(Collectors.groupingBy(
+
+                // Group using key
+                KeyValuePair::getKey,
+
+                // Collect corresponding values into list
+                Collectors.mapping(
+                    KeyValuePair::getValue,
+                    Collectors.toList()
+                )
+            ));
+
+
+        // -------------------------------
+        // PHASE 3: REDUCING
+        // -------------------------------
+
+        // Print heading
+        System.out.println(
+            "--- Log Processing Results ---"
+        );
+
+
+        // Process each log level
+        for (String level : shuffledData.keySet()) {
+
+            // Reduce grouped values
+            KeyValuePair result =
+                reducer.reduce(
+                    level,
+                    shuffledData.get(level)
+                );
+
+
+            // Print final result
+            System.out.println(
+                result.key + " : " + result.value
+            );
+        }
+    }
+
+
+    // -------------------------------
+    // HELPER CLASS
+    // -------------------------------
+    //
+    // Stores key-value pair
+    //
+    static class KeyValuePair {
+
+        // Key (log level)
+        String key;
+
+
+        // Value (count)
+        int value;
+
+
+        // Constructor
+        KeyValuePair(String key, int value) {
+
+            this.key = key;
+            this.value = value;
+        }
+
+
+        // Getter method for key
+        String getKey() {
+            return key;
+        }
+
+
+        // Getter method for value
+        int getValue() {
+            return value;
+        }
+    }
+}
+
+Practical 13
+
+// Import BufferedReader class
+// Used for reading text line by line
+import java.io.BufferedReader;
+
+
+// Import StringReader class
+// Allows reading data from a string as stream input
+import java.io.StringReader;
+
+
+// Main class
+public class WeatherAnalysis {
+
+
+    // Main method - program execution starts here
+    public static void main(String[] args) throws Exception {
+
+
+        // -------------------------------
+        // SAMPLE WEATHER DATASET
+        // -------------------------------
+        //
+        // CSV Format:
+        // Date, Temperature, DewPoint, WindSpeed
+        //
+        String data =
+
+                // Header row
+                "Date,Temperature,DewPoint,WindSpeed\n" +
+
+                // Weather records
+                "2026-04-01,32.5,18.2,12.3\n" +
+                "2026-04-02,34.1,19.0,10.5\n" +
+                "2026-04-03,31.8,17.5,14.2\n" +
+                "2026-04-04,33.0,18.8,11.0\n" +
+                "2026-04-05,35.2,20.1,9.8";
+
+
+        // Create BufferedReader object
+        //
+        // StringReader reads data from string
+        // BufferedReader reads it line by line
+        BufferedReader br =
+            new BufferedReader(
+                new StringReader(data)
+            );
+
+
+        // -------------------------------
+        // INITIALIZE VARIABLES
+        // -------------------------------
+
+        // Stores total temperature
+        double totalTemp = 0;
+
+
+        // Stores total dew point
+        double totalDew = 0;
+
+
+        // Stores total wind speed
+        double totalWind = 0;
+
+
+        // Counter for number of records
+        int count = 0;
+
+
+        // Variable to store each line
+        String line;
+
+
+        // -------------------------------
+        // SKIP HEADER ROW
+        // -------------------------------
+
+        // Reads and ignores first line
+        // (column names)
+        br.readLine();
+
+
+        // -------------------------------
+        // PROCESS EACH RECORD
+        // -------------------------------
+
+        // Read lines until end of file
+        while ((line = br.readLine()) != null) {
+
+
+            // Split line using comma separator
+            String[] values = line.split(",");
+
+
+            // Convert Temperature string to double
+            double temp =
+                Double.parseDouble(values[1]);
+
+
+            // Convert Dew Point string to double
+            double dew =
+                Double.parseDouble(values[2]);
+
+
+            // Convert Wind Speed string to double
+            double wind =
+                Double.parseDouble(values[3]);
+
+
+            // Add temperature to total
+            totalTemp += temp;
+
+
+            // Add dew point to total
+            totalDew += dew;
+
+
+            // Add wind speed to total
+            totalWind += wind;
+
+
+            // Increase record count
+            count++;
+        }
+
+
+        // -------------------------------
+        // CALCULATE AVERAGES
+        // -------------------------------
+
+        // Average Temperature
+        System.out.println(
+            "Average Temperature: "
+            + (totalTemp / count)
+        );
+
+
+        // Average Dew Point
+        System.out.println(
+            "Average Dew Point: "
+            + (totalDew / count)
+        );
+
+
+        // Average Wind Speed
+        System.out.println(
+            "Average Wind Speed: "
+            + (totalWind / count)
+        );
+    }
+}
